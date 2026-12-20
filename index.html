@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>جكارو</title>
+<meta name="claude:search" content="لعبة جكارو (جاكارو) بالعربي على الجوال: لوحة أحجار وورق لعب، أنت وشريكك ضد بوتين، بقوانين معدّلة لكل ورقة. تختار صعوبة الخصوم والشريك من سهل إلى خرافي، وتحفظ الإحصائيات والوقت والإعدادات. شكلها بسيط: لوحة خشب على خلفية خضراء وورق تحت.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#14513b;--felt2:#0b3125;--box:#123d2e;--ink:#f7f1e3;--mute:#bcd3c6;--acc:#f2c14e;--line:rgba(255,255,255,.16);--panel:rgba(255,255,255,.07)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--felt2);color:var(--ink);font:16px/1.5 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;background:radial-gradient(120% 80% at 50% 30%,var(--felt),var(--felt2))}
+.scr.on{display:flex}
+.pad{padding:18px 16px 28px;overflow-y:auto;flex:1;max-width:560px;width:100%;margin:0 auto}
+h1{font-size:52px;line-height:1.05;margin:8px 0 2px;font-weight:800;color:var(--acc)}
+h2{font-size:26px;margin:4px 0 14px;font-weight:800}
+h3{font-size:17px;margin:18px 0 8px;color:var(--mute)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px 16px;min-height:50px;font-weight:800;font-size:18px;background:var(--acc);color:#2b1d03;margin:10px 0}
+.btn.gh{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+.btn:active{transform:scale(.98)}
+.row{display:flex;gap:8px;align-items:center}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.top .t{flex:1;font-weight:800;font-size:20px}
+.ib{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;min-width:44px;height:44px;padding:0 12px;font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;font-size:16px;padding:6px 4px}
+.seg button.on{background:var(--acc);color:#2b1d03;border-color:var(--acc)}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- القائمة -->
+<style>
+#menu .pad{display:flex;flex-direction:column;justify-content:center}
+.sub{color:var(--mute);margin:0 0 26px;font-size:17px}
+.mini{color:var(--mute);text-align:center;font-size:15px;margin-top:14px}
+</style>
+<section id="menu" class="scr on"><div class="pad">
+  <h1>جكارو</h1>
+  <p class="sub">أنت وشريكك ضد البوتات — بقوانيننا</p>
+  <button class="btn" id="bResume" hidden>متابعة اللعبة</button>
+  <button class="btn" id="bNew">لعبة جديدة</button>
+  <button class="btn gh" id="bStats">الإحصائيات</button>
+  <button class="btn gh" id="bSet">الإعدادات</button>
+  <button class="btn gh" id="bRules">القوانين</button>
+  <div class="mini" id="mini"></div>
+</div></section>
+
+<!-- اختيار الصعوبة -->
+<section id="setup" class="scr">
+  <div class="top"><button class="ib" data-back>رجوع</button><div class="t">لعبة جديدة</div></div>
+  <div class="pad">
+    <h3>صعوبة الخصمين</h3>
+    <div class="seg" id="segE"></div>
+    <h3>صعوبة شريكك</h3>
+    <div class="seg" id="segP"></div>
+    <button class="btn" id="bStart" style="margin-top:26px">ابدأ</button>
+  </div>
+</section>
+
+<!-- اللعبة -->
+<style>
+#game{background:radial-gradient(110% 80% at 50% 40%,var(--felt),var(--felt2))}
+#gTop{padding:6px 8px 0;display:flex}
+#bwrap{flex:1 1 auto;min-height:0;position:relative;margin:2px 4px}
+#bwrap svg{position:absolute;inset:0;width:100%;height:100%}
+#board{touch-action:manipulation}
+.mb{transition:transform .14s linear}
+.mb .rg{fill:none;stroke:#fff;stroke-width:.55;opacity:0}
+.mb.can .rg{opacity:1;stroke-dasharray:1.2 .8;animation:spin 1.6s linear infinite}
+.mb.pick .rg{opacity:1;stroke:var(--acc);stroke-width:.8;stroke-dasharray:none}
+@keyframes spin{to{stroke-dashoffset:-8}}
+#status{text-align:center;font-weight:800;font-size:16px;min-height:26px;padding:2px 8px}
+#acts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:2px 8px;min-height:50px;align-items:center}
+#acts button{min-height:44px;border-radius:12px;border:0;background:var(--acc);color:#2b1d03;font-weight:800;padding:6px 14px;font-size:16px}
+#acts button.gh{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+#hand{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:4px 8px calc(10px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
+.card{aspect-ratio:5/7;max-height:74px;border-radius:8px;border:2.5px solid #e9e1cf;background:linear-gradient(#fffdf6,#f3ead6);color:#1d1d1d;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:clamp(15px,4.4vw,21px);line-height:1;padding:0;transition:transform .12s;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.card i{font-style:normal;font-size:1.05em;margin-top:2px}
+.card.red{color:#c3262b}
+.card.dim{opacity:.33}
+.card.sel{border-color:var(--acc);transform:translateY(-5px);box-shadow:0 5px 0 #b88a1c}
+.card:disabled{cursor:default}
+/* بالعرض: اللوحة بالنص فوق والورق كله تحت من اليسار لليمين */
+.info{color:var(--mute);text-align:center;margin:0 0 12px;font-size:15px;line-height:1.7}
+.info b{color:var(--ink)}
+@media (min-aspect-ratio:6/5){
+  #game{display:grid;--hh:clamp(50px,16dvh,84px);--bs:min(calc(100dvh - var(--hh) - 22px),calc(100vw - 340px));grid-template-columns:minmax(0,1fr) var(--bs) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"side board top" "hand hand hand"}
+  #gTop{grid-area:top;align-self:start;justify-self:end;padding:8px}
+  #bwrap{grid-area:board;width:var(--bs);height:var(--bs);align-self:center;margin:6px 0 0}
+  #side{grid-area:side;align-self:center;padding:0 10px}
+  #acts{flex-direction:column;align-items:stretch}
+  #hand{grid-area:hand;display:flex;justify-content:center;max-width:none;padding:4px 8px calc(6px + env(safe-area-inset-bottom))}
+  .card{flex:0 1 calc((100% - 60px) / 13);aspect-ratio:auto;height:var(--hh);max-height:none;font-size:clamp(14px,2.4vw,22px)}
+}
+</style>
+<section id="game" class="scr">
+  <div id="gTop"><button class="ib" id="bPause">إيقاف</button></div>
+  <div id="bwrap">
+    <svg id="boardBg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    <svg id="board" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <div id="side">
+    <div id="status"></div>
+    <div id="acts"></div>
+  </div>
+  <div id="hand"></div>
+</section>
+
+<!-- الإعدادات -->
+<style>
+.opt{padding:12px 0;border-bottom:1px solid var(--line)}
+.opt b{display:block;margin-bottom:8px;font-size:16px}
+.sws{display:flex;flex-wrap:wrap;gap:9px}
+.sw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.4);padding:0;position:relative;overflow:hidden;display:grid;place-items:center;box-shadow:inset 0 -3px 6px rgba(0,0,0,.25)}
+.sw.on{outline:3px solid var(--acc);outline-offset:2px}
+.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+.sw span{font-weight:800;font-size:20px;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+#pv{display:block;width:100%;max-width:330px;margin:6px auto 4px}
+@media (min-aspect-ratio:6/5){#setList{max-width:1000px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;max-width:1000px}#setList .wide{grid-column:1/-1}}
+</style>
+<section id="settings" class="scr">
+  <div class="top"><button class="ib" data-back>رجوع</button><div class="t">الإعدادات</div></div>
+  <div class="pad" id="setList"></div>
+</section>
+
+<!-- الإحصائيات -->
+<style>
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.kpi b{display:block;font-size:24px;color:var(--acc);font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:700;font-size:13px}
+td:first-child,th:first-child{text-align:start}
+.w{color:#7be29b}.l{color:#ff8f8f}.q{color:#d8c79a}
+</style>
+<section id="stats" class="scr">
+  <div class="top"><button class="ib" data-back>رجوع</button><div class="t">الإحصائيات</div></div>
+  <div class="pad" id="statBody"></div>
+</section>
+
+<!-- القوانين -->
+<style>
+#ruleBody li{margin:6px 0}
+#ruleBody b{color:var(--acc)}
+</style>
+<section id="rules" class="scr">
+  <div class="top"><button class="ib" data-back>رجوع</button><div class="t">قوانيننا</div></div>
+  <div class="pad" id="ruleBody">
+    <ul>
+      <li><b>الشايب (K):</b> يطلّع حجر من القاعدة بس.</li>
+      <li><b>الإكة (A):</b> تمشي 1 أو تطلّع حجر.</li>
+      <li><b>البنت (Q):</b> تمشي 12.</li>
+      <li><b>الولد (J):</b> تبدّل حجرك مع حجر لاعب ثاني (خصم أو شريك). لازم يكون واحد منهم حجرك، وما تبدّل حجرين لك.</li>
+      <li><b>10:</b> تمشي 10، أو توقف اللاعب اللي على يمينك ويرمي ورقة من ورقه.</li>
+      <li><b>9 · 8 · 6 · 3 · 2:</b> تمشي بعددها.</li>
+      <li><b>7:</b> تمشي 7 بحجر واحد، أو تقسمها على حجرين لك (مثل 2 و5).</li>
+      <li><b>5:</b> تدفع أي حجر في اللعبة 5 خطوات — حتى الحجر الواقف في خانة طلوعه.</li>
+      <li><b>4:</b> ترجع 4 خطوات لورا.</li>
+      <li><b>الحجر في خانة طلوعه</b> بوابة مقفلة: ما أحد يتعداه ولا ينأكل ولا ينبدل، حتى أحجارك وأحجار شريكك. وما تطلّع حجر ثاني وهو واقف فيها.</li>
+      <li><b>الأكل:</b> إذا وقفت على حجر يرجع لقاعدته.</li>
+      <li><b>البيت:</b> تدخله بالعدد بالضبط وما تقفز على أحجارك.</li>
+      <li><b>الورق:</b> كل لاعب 13 ورقة، وإذا خلّصوا الكل يتوزع 13 جديدة. الخلط عشوائي 100%.</li>
+      <li><b>الدور</b> يمشي لليمين، والأحجار تمشي لليمين (تقدر تغيرها لليسار من الإعدادات).</li>
+      <li><b>إذا ما عندك لعب</b> تحرق ورقة. وإذا عندك لعب لازم تلعب.</li>
+      <li><b>إذا خلّصت أحجارك</b> تنزّل الشايب وتصير تلعب بأحجار شريكك.</li>
+      <li><b>الفوز:</b> أول فريق يدخّل أحجاره الثمانية.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- نافذة -->
+<style>
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;padding:18px;z-index:9}
+#ov.on{display:flex}
+#ovBox{background:var(--box);border:1.5px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:400px;max-height:85vh;overflow-y:auto}
+#ovBox h2{text-align:center}
+#ovBox p{color:var(--mute);text-align:center;margin:4px 0 10px}
+.lg{font-size:14px;color:var(--ink);padding:6px 0;border-bottom:1px solid var(--line)}
+</style>
+<div id="ov"><div id="ovBox"></div></div>
+
+<script src="engine.js"></script>
+<script src="bots.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
