@@ -84,7 +84,6 @@ h3{font-size:17px;margin:18px 0 8px;color:var(--mute)}
 .card{aspect-ratio:5/7;max-height:74px;border-radius:8px;border:2.5px solid #e9e1cf;background:linear-gradient(#fffdf6,#f3ead6);color:#1d1d1d;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:clamp(15px,4.4vw,21px);line-height:1;padding:0;transition:transform .12s;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .card i{font-style:normal;font-size:1.05em;margin-top:2px}
 .card.red{color:#c3262b}
-.card.dim{opacity:.33}
 .card.sel{border-color:var(--acc);transform:translateY(-5px);box-shadow:0 5px 0 #b88a1c}
 .card:disabled{cursor:default}
 /* بالعرض: اللوحة بالنص فوق والورق كله تحت من اليسار لليمين */
@@ -170,7 +169,7 @@ td:first-child,th:first-child{text-align:start}
       <li><b>البيت:</b> تدخله بالعدد بالضبط وما تقفز على أحجارك.</li>
       <li><b>الورق:</b> كل لاعب 13 ورقة، وإذا خلّصوا الكل يتوزع 13 جديدة. الخلط عشوائي 100%.</li>
       <li><b>الدور</b> يمشي لليمين، والأحجار تمشي لليمين (تقدر تغيرها لليسار من الإعدادات).</li>
-      <li><b>إذا ما عندك لعب</b> تحرق ورقة. وإذا عندك لعب لازم تلعب.</li>
+      <li><b>الحرق:</b> تقدر تحرق أي ورقة بدورك، حتى لو عندك لعب، ويروح الدور للي بعدك.</li>
       <li><b>إذا خلّصت أحجارك</b> تنزّل الشايب وتصير تلعب بأحجار شريكك.</li>
       <li><b>الفوز:</b> أول فريق يدخّل أحجاره الثمانية.</li>
     </ul>
@@ -188,8 +187,8 @@ td:first-child,th:first-child{text-align:start}
 </style>
 <div id="ov"><div id="ovBox"></div></div>
 
-<script src="engine.js"></script>
-<script src="bots.js"></script>
-<script src="app.js"></script>
+<script src="engine.js?v=2"></script>
+<script src="bots.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

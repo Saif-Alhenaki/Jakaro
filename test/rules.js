@@ -70,7 +70,7 @@ const types = mv => mv.map(x => x.t);
   ok(pushed.includes(12), '5 CAN push a gate marble (our rule)');
   const st2 = setup({ 0: [1, S(1) - 2], 4: [1, S(1)] });
   ok(!E.movesFor(st2, 0, card(5)).some(m => m.parts[0].mi === 0), '5 cannot pass a gate');
-  const st3 = setup({ 0: [1, S(0) - 4] });
+  const st3 = setup({ 0: [1, S(0) - 3] });
   const r = E.fwd(st3, E.trackOcc(st3), 0, 5);
   ok(r && r.to.loc === 2 && r.to.pos === 3, '5 can take own marble home');
 }
@@ -101,7 +101,7 @@ const types = mv => mv.map(x => x.t);
   const st2 = setup({ 0: [1, S(0)] }); E.applyMove(st2, 0, E.movesFor(st2, 0, card(4))[0]);
   const into = E.movesFor(st2, 0, card(5)).find(m => m.parts[0].mi === 0);
   E.applyMove(st2, 0, into);
-  ok(st2.m[0].loc === 2 && st2.m[0].pos === 3, 'after 4-back, 5 enters home');
+  ok(st2.m[0].loc === 2 && st2.m[0].pos === 2, 'after 4-back, 5 enters home');
   const st3 = setup({ 0: [1, S(1) + 2], 4: [1, S(1)] });
   ok(!E.movesFor(st3, 0, card(4)).length, '4 cannot pass gate backward');
   const st4 = setup({ 0: [2, 1] });
@@ -109,7 +109,7 @@ const types = mv => mv.map(x => x.t);
 }
 // --- البيت: بالضبط وبدون قفز
 {
-  const st = setup({ 0: [1, S(0) - 3], 1: [2, 1] });
+  const st = setup({ 0: [1, S(0) - 2], 1: [2, 1] });
   ok(E.movesFor(st, 0, card(1)).some(m => m.parts && m.parts[0].mi === 0), 'enter home slot 0');
   ok(!E.movesFor(st, 0, card(2)).some(m => m.parts && m.parts[0].mi === 0), 'cannot land on own home marble');
   ok(!E.movesFor(st, 0, card(3)).some(m => m.parts && m.parts[0].mi === 0), 'cannot jump own home marble');
@@ -122,6 +122,17 @@ const types = mv => mv.map(x => x.t);
   const r = E.fwd(st, E.trackOcc(st), 0, 3);
   ok(r && r.to.loc === 1 && r.to.pos === S(0) + 2, 'marble past its entrance keeps going (no home)');
   ok(E.progOf(st, 0) === -1, 'past entrance counts as before start');
+}
+// --- الحرق: أي ورقة حتى لو عندك لعب
+{
+  const g = E.newGame({}); g.turn = 0;
+  const pool = g.hands.flat(); const k = pool.find(c => E.rank(c) === 13), o = g.hands.findIndex(h => h.includes(k));
+  if (o) { const x = g.hands[0][0]; g.hands[0][0] = k; g.hands[o][g.hands[o].indexOf(k)] = x; }
+  const c = g.hands[0].find(c => E.rank(c) !== 13);
+  ok(E.turnMode(g) === 'play', 'has a legal play');
+  E.doDiscard(g, 0, c);
+  ok(g.turn === 1 && g.hands[0].length === 12 && g.last.t === 'burn', 'can burn any card even with a legal play');
+  ok(E.startIdx('R', 0) === 9, 'start hole is the corner');
 }
 // --- العشرة: مشي أو إيقاف
 {

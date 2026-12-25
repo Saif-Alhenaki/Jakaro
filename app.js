@@ -19,7 +19,7 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { } }
   };
-  const DEF_SET = { v: 1, rev: 0, dir: 'R', tenAny: false, tenRandom: false, fairAK: false, speed: 1, lastE: 1, lastP: 1, hint: true };
+  const DEF_SET = { v: 1, rev: 0, dir: 'R', tenAny: false, tenRandom: false, fairAK: false, speed: 1, lastE: 1, lastP: 1 };
   const validHex = h => typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h);
   function normSet(x) {
     const s = Object.assign({}, DEF_SET, x || {});
@@ -129,8 +129,7 @@
     { k: 'tenAny', t: 'العشرة توقف', o: ['اللي على يمينك', 'تختار أي خصم'], v: [false, true] },
     { k: 'tenRandom', t: 'الورقة اللي يرميها الموقوف', o: ['هو يختارها', 'عشوائية'], v: [false, true] },
     { k: 'fairAK', t: 'أول جولتين: الشايب والإكة بالتساوي', o: ['لا (عشوائي كامل)', 'نعم'], v: [false, true] },
-    { k: 'speed', t: 'سرعة البوتات', o: ['بطيئة', 'عادية', 'سريعة'], v: [0, 1, 2] },
-    { k: 'hint', t: 'تمييز الأوراق اللي تنلعب', o: ['شغّال', 'مطفي'], v: [true, false] }
+    { k: 'speed', t: 'سرعة البوتات', o: ['بطيئة', 'عادية', 'سريعة'], v: [0, 1, 2] }
   ];
   const SW = {
     bg: ['#14513b', '#0f3b5c', '#1d2a44', '#4a1d2a', '#3b2a1d', '#2b2f36', '#3a2050', '#e9e4d8'],
@@ -292,7 +291,7 @@
     for (let o = 0; o < 4; o++) {
       const c = PC(o);
       // البيت: شريط ملون من خانة الدخول للداخل
-      const [ex, ey] = trackXY((st.starts[o] - 3 + E.N) % E.N), [hx, hy] = homeXY(o, 3);
+      const [ex, ey] = trackXY((st.starts[o] + E.ENT) % E.N), [hx, hy] = homeXY(o, 3);
       h += `<line x1="${f1(ex)}" y1="${f1(ey)}" x2="${f1(hx)}" y2="${f1(hy)}" stroke="${dark(c, .15)}" stroke-width="3.7" stroke-linecap="round" opacity=".85"/>`;
       h += `<line x1="${f1(ex)}" y1="${f1(ey)}" x2="${f1(hx)}" y2="${f1(hy)}" stroke="${light(c, .25)}" stroke-width="2.7" stroke-linecap="round" opacity=".55"/>`;
       // خانة الطلوع
@@ -387,7 +386,6 @@
     const waitRandom = mode === 'stopped' && G.rules.tenRandom;
     $('hand').innerHTML = G.hands[0].map(c => {
       let cls = '';
-      if (mode === 'play' && SET.hint && !legalOf(c).length) cls = 'dim';
       if (ui.sel === c || ui.discardSel === c) cls += ' sel';
       return cardHTML(c, cls.trim());
     }).join('');
@@ -398,12 +396,12 @@
     else if (mode === 'stopped') {
       if (waitRandom) st = 'انوقفت! تنرمي ورقة عشوائية…';
       else { st = 'انوقفت! اختر ورقة ترميها'; if (ui.discardSel != null) acts.push({ l: 'ارمِ ' + E.rankAr(E.rank(ui.discardSel)), f: () => humanDiscard(ui.discardSel) }); }
-    } else if (mode === 'burn') {
-      st = 'ما عندك لعب — اختر ورقة تحرقها';
-      if (ui.discardSel != null) acts.push({ l: 'احرق ' + E.rankAr(E.rank(ui.discardSel)), f: () => humanDiscard(ui.discardSel) });
-    } else if (mode === 'play') {
+    } else if (mode === 'play' || mode === 'burn') {
       if (ui.sel == null) st = 'دورك';
-      else { const r = buildCardUI(); st = r.st; acts = r.acts; }
+      else {
+        const c = ui.sel, r = buildCardUI(); st = r.st; acts = r.acts;
+        if (ui.first == null) acts.push({ l: 'احرق ' + E.rankAr(E.rank(c)), g: legalOf(c).length ? 1 : 0, f: () => humanDiscard(c) });
+      }
     }
     if (ui.sel != null || ui.discardSel != null) acts.push({ l: 'إلغاء', g: 1, f: () => { resetSel(); render(); } });
     $('status').textContent = st;
@@ -474,10 +472,8 @@
   $('hand').onclick = e => {
     const b = e.target.closest('.card'); if (!b || b.disabled) return;
     const c = +b.dataset.c, mode = myMode();
-    if (mode === 'play') {
-      if (!legalOf(c).length) return;
-      resetSel(); ui.sel = c;
-    } else if (mode === 'burn' || mode === 'stopped') { ui.discardSel = c; }
+    if (mode === 'play' || mode === 'burn') { resetSel(); ui.sel = c; }
+    else if (mode === 'stopped') ui.discardSel = c;
     render();
   };
   $('board').addEventListener('pointerdown', e => {
@@ -574,8 +570,8 @@
     const p = G.turn, mode = E.turnMode(G), round = G.round;
     const view = E.viewFor(G, p); // البوت ما يشوف إلا ورقه
     const diff = G.diffs[p];
-    if (mode === 'play') {
-      const mv = BOT.choosePlay(view, diff);
+    const mv = mode === 'play' ? BOT.choosePlay(view, diff) : null;
+    if (mv && mv.t !== 'burn') {
       ui.busy = true;
       const ev = E.doPlay(G, p, mv);
       addLog(describe(p, mv, ev));
@@ -583,9 +579,9 @@
       await animate(ev);
       ui.busy = false;
     } else {
-      const c = (mode === 'stopped' && G.rules.tenRandom) ? E.randomCard(G.hands[p]) : BOT.chooseDiscard(view, diff);
+      const c = mv ? mv.c : (mode === 'stopped' && G.rules.tenRandom) ? E.randomCard(G.hands[p]) : BOT.chooseDiscard(view, diff);
       E.doDiscard(G, p, c);
-      addLog(`${NAMES[p]}: ${mode === 'stopped' ? 'انوقف ورمى' : 'ما عنده لعب وحرق'} ${E.rankAr(E.rank(c))}`);
+      addLog(`${NAMES[p]}: ${mode === 'stopped' ? 'انوقف ورمى' : 'حرق'} ${E.rankAr(E.rank(c))}`);
     }
     ui.legal = null;
     after(round);
@@ -603,6 +599,7 @@
   function resume() {
     const s = LS.get('jk.save', null);
     if (!s || s.v !== 1) { LS.del('jk.save'); drawMenu(); return; }
+    s.starts = [0, 1, 2, 3].map(p => E.startIdx(s.rules.dir, p)); // ألعاب محفوظة من نسخة قديمة
     G = s; paused = false; resetSel(); ui.legal = null; ui.busy = false;
     show('game'); drawBoard();
     render(); schedule();

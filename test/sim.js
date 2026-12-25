@@ -27,6 +27,7 @@ function play(diffs, rules, maxTurns = 4000) {
     if (mode === 'play') {
       const mv = B.choosePlay(view, diffs[p]);
       assert(mv, 'bot returned no move');
+      if (mv.t === 'burn') { E.doDiscard(st, p, mv.c); counts.choseBurn = (counts.choseBurn || 0) + 1; check(st); t++; continue; }
       const ev = E.doPlay(st, p, mv);
       counts[mv.t]++;
       for (const e of ev) if (e.kill >= 0 && e.kill !== undefined) counts.kills++;

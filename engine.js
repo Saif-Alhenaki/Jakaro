@@ -3,9 +3,9 @@
    الدور يمشي لليمين: 0 → 1 → 2 → 3 */
 (function (G) {
   'use strict';
-  const N = 76, SIDE = 19, START_OFF = 10;
-  const ENT = N - 3; // خانة دخول البيت: 3 خانات قبل خانة الطلوع (مثل اللوحة الحقيقية)
-  // تقدّم الحجر: الخانتين اللي بعد مدخل البيت وقبل الطلوع تعتبر قبل البداية (لازم لفة كاملة)
+  const N = 76, SIDE = 19, START_OFF = 9; // خانة الطلوع = الزاوية
+  const ENT = N - 2; // خانة دخول البيت: نص الحافة، خانتين قبل خانة الطلوع
+  // تقدّم الحجر: الخانة اللي بعد مدخل البيت وقبل الطلوع تعتبر قبل البداية (لازم لفة كاملة)
   const progRaw = (pos, S) => { const p = (pos - S + N) % N; return p > ENT ? p - N : p; };
 
   // ---------- عشوائية حقيقية 100% (crypto) ----------
@@ -172,6 +172,7 @@
   // تطبيق الحركة على اللوحة. ترجع أحداث للعرض
   function applyMove(st, p, mv) {
     const ev = [];
+    if (mv.t === 'burn') return ev;
     if (mv.t === 'act') { st.act[p] = true; ev.push({ t: 'act', p }); return ev; }
     if (mv.t === 'stop') { st.stop[mv.tg]++; ev.push({ t: 'stop', tg: mv.tg }); return ev; }
     if (mv.t === 'out') {
@@ -259,7 +260,7 @@
   // حرق ورقة (ما عندك لعب) أو رمي ورقة (انوقفت بالعشرة)
   function doDiscard(st, p, c) {
     const mode = turnMode(st);
-    if (st.turn !== p || (mode !== 'burn' && mode !== 'stopped')) throw new Error('cannot discard');
+    if (st.turn !== p || mode === 'over') throw new Error('cannot discard'); // تقدر تحرق أي ورقة حتى لو عندك لعب
     if (mode === 'stopped') st.stop[p]--;
     takeCard(st, p, c);
     st.last = { p, c, t: mode === 'stopped' ? 'stopped' : 'burn' };

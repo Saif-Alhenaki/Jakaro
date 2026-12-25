@@ -117,6 +117,7 @@
   function allMoves(sim, p, hand) {
     const seen = {}, out = [];
     for (const c of hand) { const r = rank(c); if (seen[r]) continue; seen[r] = 1; for (const mv of E.movesFor(sim, p, c)) out.push(mv); }
+    if (out.length) for (const r in seen) out.push({ c: hand.find(c => rank(c) === +r), t: 'burn' }); // الحرق خيار دايم
     return out;
   }
   function afterMove(sim, p, mv) { const s2 = E.cloneBoard(sim); E.applyMove(s2, p, mv); return s2; }
@@ -207,7 +208,7 @@
     const moves = allMoves(view, p, view.hand);
     if (!moves.length) return null;
     if (diff === 0) { // سهل
-      if (rnd() < 0.45) return moves[Math.floor(rnd() * moves.length)];
+      if (rnd() < 0.45) { const real = moves.filter(m => m.t !== 'burn'); return real[Math.floor(rnd() * real.length)]; }
       const sc = scoreMoves(view, 1, moves); for (const x of sc) x.s += (rnd() - 0.5) * 30;
       return sc.reduce((a, b) => b.s > a.s ? b : a).mv;
     }
